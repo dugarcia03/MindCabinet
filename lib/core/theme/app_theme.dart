@@ -1,28 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:mind_cabinet/core/settings/app_settings.dart';
 
-/// Central place for MindCabinet's visual theme.
+/// Builds MindCabinet's light/dark themes from user-chosen seed colors.
 ///
-/// To restyle the whole app, change [seedColor] (and optionally the surface
-/// tints below). Everything else derives from Material 3's ColorScheme.
+/// The default seed is the wood tone `#BA8C63` (see [kDefaultLightSeed]).
+/// Everything else derives from Material 3's ColorScheme.
 class AppTheme {
-  /// Wood-tone seed color. Change this single value to recolor the app.
-  static const Color seedColor = Color(0xFFBA8C63);
+  static ThemeData light(Color seed) =>
+      _base(ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light));
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.light,
-    );
-    return _base(scheme);
-  }
-
-  static ThemeData dark() {
-    final scheme = ColorScheme.fromSeed(
-      seedColor: seedColor,
-      brightness: Brightness.dark,
-    );
-    return _base(scheme);
-  }
+  static ThemeData dark(Color seed) =>
+      _base(ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark));
 
   static ThemeData _base(ColorScheme scheme) {
     return ThemeData(

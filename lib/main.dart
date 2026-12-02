@@ -28,16 +28,18 @@ Future<void> main() async {
   );
 }
 
-class MindCabinetApp extends StatelessWidget {
+class MindCabinetApp extends ConsumerWidget {
   const MindCabinetApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
     return MaterialApp(
       title: 'MindCabinet',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: AppTheme.light(settings.lightSeed),
+      darkTheme: AppTheme.dark(settings.darkSeed),
+      themeMode: settings.themeMode,
       home: const HomeScreen(),
     );
   }

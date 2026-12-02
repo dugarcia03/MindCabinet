@@ -55,7 +55,15 @@ flutter run -d linux     # o: -d windows / -d macos
 > modificas los modelos, regenéralos con:
 > `dart run build_runner build --delete-conflicting-outputs`
 
-## Personalizar el color
+## Temas y color
 
-Edita `lib/core/theme/app_theme.dart` y cambia `AppTheme.seedColor`
-(actualmente el tono madera `#BA8C63`). Todo el tema deriva de ese color.
+- **Modo claro / oscuro / sistema:** por defecto sigue la configuración del
+  sistema operativo. Cambia con el botón sol/luna de la barra lateral o en
+  **Ajustes → Apariencia**.
+- **Color del tema:** en **Ajustes → Color del tema** puedes elegir un color
+  distinto para el tema claro y para el oscuro (selector completo HSV/RGB).
+  El valor por defecto es el tono madera `#BA8C63`; usa "Restaurar colores
+  por defecto" para volver a él.
+
+El color base por defecto se define en
+`lib/core/settings/app_settings.dart` (`kDefaultLightSeed` / `kDefaultDarkSeed`).

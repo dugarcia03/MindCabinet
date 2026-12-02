@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mind_cabinet/features/settings/settings_dialog.dart';
 import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
+import 'package:mind_cabinet/providers/settings_provider.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
 
 /// Left sidebar: "Resumen" entry, then user types with counts, then
@@ -106,6 +107,21 @@ class Sidebar extends ConsumerWidget {
                   label: const Text('Ajustes'),
                 ),
                 const Spacer(),
+                Builder(
+                  builder: (context) {
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
+                    return IconButton(
+                      tooltip: isDark ? 'Modo claro' : 'Modo oscuro',
+                      icon: Icon(isDark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined),
+                      onPressed: () => ref
+                          .read(settingsProvider.notifier)
+                          .toggleLightDark(Theme.of(context).brightness),
+                    );
+                  },
+                ),
                 IconButton(
                   tooltip: 'Acerca de',
                   icon: const Icon(Icons.info_outline),
