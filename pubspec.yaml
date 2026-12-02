@@ -1,0 +1,30 @@
+name: mind_cabinet
+description: "MindCabinet - a personal library to collect and organize multimedia content and references."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  hive_ce: ^2.23.2
+  hive_ce_flutter: ^2.5.0
+  flutter_riverpod: ^3.5.0
+  uuid: ^4.6.0
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  hive_ce_generator: ^1.12.1
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true

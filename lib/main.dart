@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_ce_flutter/hive_ce_flutter.dart';
+
+import 'package:mind_cabinet/core/theme/app_theme.dart';
+import 'package:mind_cabinet/data/repositories/content_repository.dart';
+import 'package:mind_cabinet/data/repositories/type_repository.dart';
+import 'package:mind_cabinet/features/home/home_screen.dart';
+import 'package:mind_cabinet/models/content_item.dart';
+import 'package:mind_cabinet/models/content_type.dart';
+import 'package:mind_cabinet/providers/settings_provider.dart';
+
+import 'hive_registrar.g.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  Hive.registerAdapters();
+
+  await Hive.openBox<ContentType>(TypeRepository.boxName);
+  await Hive.openBox<ContentItem>(ContentRepository.boxName);
+  await Hive.openBox(SettingsNotifier.boxName);
+
+  runApp(
+    const ProviderScope(
+      child: MindCabinetApp(),
+    ),
+  );
+}
+
+class MindCabinetApp extends StatelessWidget {
+  const MindCabinetApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'MindCabinet',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      home: const HomeScreen(),
+    );
+  }
+}

@@ -1,0 +1,57 @@
+# MindCabinet
+
+Gestor personal de escritorio para organizar contenido multimedia y referencias
+(películas, series, música, libros, documentales, videos, podcasts y más).
+
+Construido con **Flutter** + **Material 3**, estado con **Riverpod** y
+persistencia local con **Hive** (sin servidores ni servicios externos).
+
+## Características
+
+- Tipos de contenido definidos por el usuario (sin categorías fijas ni vacías).
+- CRUD completo de contenido: crear, ver, editar y eliminar.
+- Cada elemento: título, tipo, descripción y enlaces relacionados (videos,
+  resúmenes, artículos… no solo videos).
+- Búsqueda por título/descripción + filtro por tipo + ordenamiento, combinables.
+- Vista en cuadrícula o lista (preferencia persistida).
+- Pantalla única de escritorio con barra lateral: **Resumen** + tipos + ajustes.
+- Datos guardados localmente; persisten al cerrar y reabrir la app.
+
+## Estructura
+
+```
+lib/
+├── main.dart                 # init Hive + arranque de la app
+├── core/
+│   ├── settings/             # modelo de preferencias (AppSettings)
+│   └── theme/app_theme.dart  # tema "madera" — cambia seedColor para recolorear
+├── models/                   # ContentItem, ContentType, RelatedLink (+ adapters)
+├── data/repositories/        # ContentRepository, TypeRepository (CRUD sobre Hive)
+├── providers/                # Riverpod: contenido, tipos, ajustes, búsqueda/filtro/orden
+└── features/
+    ├── home/                 # pantalla única + sidebar + resumen + panel de contenido
+    ├── content/              # diálogos de formulario y detalle de contenido
+    ├── types/                # diálogo de creación/edición de tipos
+    └── settings/             # diálogo de ajustes + "acerca de"
+```
+
+## Requisitos
+
+- Flutter SDK 3.13.7 o superior (Dart `^3.13.7`).
+- Soporte de escritorio habilitado (Linux, Windows o macOS).
+
+## Ejecutar
+
+```bash
+flutter pub get
+flutter run -d linux     # o: -d windows / -d macos
+```
+
+> Los adapters de Hive (`*.g.dart`) están incluidos en el repositorio. Si
+> modificas los modelos, regenéralos con:
+> `dart run build_runner build --delete-conflicting-outputs`
+
+## Personalizar el color
+
+Edita `lib/core/theme/app_theme.dart` y cambia `AppTheme.seedColor`
+(actualmente el tono madera `#BA8C63`). Todo el tema deriva de ese color.
