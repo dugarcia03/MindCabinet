@@ -235,7 +235,7 @@ class _CategoryManager extends ConsumerWidget {
           FilledButton(
             onPressed: () {
               if (ref.read(selectedTypeProvider) == id) {
-                ref.read(selectedTypeProvider.notifier).state = null;
+                ref.read(selectedTypeProvider.notifier).select(null);
               }
               ref.read(typeListProvider.notifier).deleteType(id);
               Navigator.pop(dialogContext);

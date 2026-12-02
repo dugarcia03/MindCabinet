@@ -105,6 +105,15 @@ class AppSettings {
   /// What a click on a link does (open vs copy).
   final LinkAction linkAction;
 
+  /// Remember and restore window size/position across launches.
+  final bool rememberWindow;
+
+  /// Open on the last visited section instead of always starting on Library.
+  final bool startOnLastSection;
+
+  /// Ask for confirmation before deleting content.
+  final bool confirmBeforeDelete;
+
   const AppSettings({
     this.viewMode = ViewMode.grid,
     this.themeMode = ThemeMode.system,
@@ -115,6 +124,9 @@ class AppSettings {
     this.defaultSort = SortMode.nameAsc,
     this.confirmBeforeOpenLink = false,
     this.linkAction = LinkAction.open,
+    this.rememberWindow = true,
+    this.startOnLastSection = false,
+    this.confirmBeforeDelete = true,
   });
 
   AppSettings copyWith({
@@ -127,6 +139,9 @@ class AppSettings {
     SortMode? defaultSort,
     bool? confirmBeforeOpenLink,
     LinkAction? linkAction,
+    bool? rememberWindow,
+    bool? startOnLastSection,
+    bool? confirmBeforeDelete,
   }) {
     return AppSettings(
       viewMode: viewMode ?? this.viewMode,
@@ -139,6 +154,9 @@ class AppSettings {
       confirmBeforeOpenLink:
           confirmBeforeOpenLink ?? this.confirmBeforeOpenLink,
       linkAction: linkAction ?? this.linkAction,
+      rememberWindow: rememberWindow ?? this.rememberWindow,
+      startOnLastSection: startOnLastSection ?? this.startOnLastSection,
+      confirmBeforeDelete: confirmBeforeDelete ?? this.confirmBeforeDelete,
     );
   }
 }

@@ -55,7 +55,7 @@ class Sidebar extends ConsumerWidget {
                   label: 'Biblioteca',
                   selected: selected == null,
                   onTap: () =>
-                      ref.read(selectedTypeProvider.notifier).state = null,
+                      ref.read(selectedTypeProvider.notifier).select(null),
                 ),
                 const Padding(
                   padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -77,7 +77,7 @@ class Sidebar extends ConsumerWidget {
                         selected: selected == t.id,
                         onTap: () => ref
                             .read(selectedTypeProvider.notifier)
-                            .state = t.id,
+                            .select(t.id),
                         onEdit: () =>
                             TypeFormDialog.show(context, typeToEdit: t),
                         onDelete: () => _tryDeleteType(context, ref, t.id,
@@ -170,9 +170,9 @@ class Sidebar extends ConsumerWidget {
           ),
           FilledButton(
             onPressed: () {
-              // If the deleted type was selected, go back to summary.
+              // If the deleted type was selected, go back to Library.
               if (ref.read(selectedTypeProvider) == id) {
-                ref.read(selectedTypeProvider.notifier).state = null;
+                ref.read(selectedTypeProvider.notifier).select(null);
               }
               ref.read(typeListProvider.notifier).deleteType(id);
               Navigator.pop(dialogContext);

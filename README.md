@@ -24,6 +24,8 @@ persistencia local con **Hive** (sin servidores ni servicios externos).
   aplica y se comparte entre todas; borrar el campo limpia la búsqueda en todas.
 - Ajustes en pantalla completa (Apariencia, Almacenamiento y datos, Enlaces,
   Comportamiento de escritorio, Acerca de).
+- Comportamiento de escritorio: recordar tamaño/posición de ventana, iniciar en
+  la última sección visitada y confirmación antes de eliminar.
 - Exportar/importar la biblioteca en JSON y copias de seguridad (restaurar
   reemplaza todo el contenido). Las imágenes viajan por URL y se re-descargan.
 - Datos guardados localmente; persisten al cerrar y reabrir la app.

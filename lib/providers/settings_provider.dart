@@ -15,6 +15,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const String _defaultSortKey = 'defaultSort';
   static const String _confirmOpenKey = 'confirmBeforeOpenLink';
   static const String _linkActionKey = 'linkAction';
+  static const String _rememberWindowKey = 'rememberWindow';
+  static const String _startOnLastKey = 'startOnLastSection';
+  static const String _confirmDeleteKey = 'confirmBeforeDelete';
+  // Stored window bounds + last section (not toggles, just persisted state).
+  static const String _windowBoundsKey = 'windowBounds'; // "x,y,w,h"
+  static const String _lastSectionKey = 'lastSection'; // typeId or '' = Library
 
   Box get _box => Hive.box(boxName);
 
@@ -61,6 +67,10 @@ class SettingsNotifier extends Notifier<AppSettings> {
       orElse: () => LinkAction.open,
     );
 
+    final rememberWindow = _box.get(_rememberWindowKey) as bool? ?? true;
+    final startOnLast = _box.get(_startOnLastKey) as bool? ?? false;
+    final confirmDelete = _box.get(_confirmDeleteKey) as bool? ?? true;
+
     return AppSettings(
       viewMode: viewMode,
       themeMode: themeMode,
@@ -73,7 +83,34 @@ class SettingsNotifier extends Notifier<AppSettings> {
       defaultSort: defaultSort,
       confirmBeforeOpenLink: confirmOpen,
       linkAction: linkAction,
+      rememberWindow: rememberWindow,
+      startOnLastSection: startOnLast,
+      confirmBeforeDelete: confirmDelete,
     );
+  }
+
+  // ---- Window bounds & last section (plain persisted state) ----
+
+  /// Stored window bounds as [x, y, width, height], or null if none.
+  List<double>? get windowBounds {
+    final raw = _box.get(_windowBoundsKey) as String?;
+    if (raw == null) return null;
+    final parts = raw.split(',');
+    if (parts.length != 4) return null;
+    final nums = parts.map(double.tryParse).toList();
+    if (nums.any((n) => n == null)) return null;
+    return nums.cast<double>();
+  }
+
+  void saveWindowBounds(double x, double y, double w, double h) {
+    _box.put(_windowBoundsKey, '$x,$y,$w,$h');
+  }
+
+  /// Last visited section: a typeId, or '' meaning Library. Null if never set.
+  String? get lastSection => _box.get(_lastSectionKey) as String?;
+
+  void saveLastSection(String? typeId) {
+    _box.put(_lastSectionKey, typeId ?? '');
   }
 
   void setViewMode(ViewMode mode) {
@@ -104,6 +141,21 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setLinkAction(LinkAction action) {
     _box.put(_linkActionKey, action.name);
     state = state.copyWith(linkAction: action);
+  }
+
+  void setRememberWindow(bool value) {
+    _box.put(_rememberWindowKey, value);
+    state = state.copyWith(rememberWindow: value);
+  }
+
+  void setStartOnLastSection(bool value) {
+    _box.put(_startOnLastKey, value);
+    state = state.copyWith(startOnLastSection: value);
+  }
+
+  void setConfirmBeforeDelete(bool value) {
+    _box.put(_confirmDeleteKey, value);
+    state = state.copyWith(confirmBeforeDelete: value);
   }
 
   void setThemeMode(ThemeMode mode) {

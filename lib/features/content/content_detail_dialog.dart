@@ -131,6 +131,12 @@ class ContentDetailDialog extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref, ContentItem item) {
+    // Respect the "confirm before delete" setting.
+    if (!ref.read(settingsProvider).confirmBeforeDelete) {
+      ref.read(contentListProvider.notifier).deleteItem(item.id);
+      Navigator.pop(context); // close the detail dialog
+      return;
+    }
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(

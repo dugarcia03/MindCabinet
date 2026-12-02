@@ -159,7 +159,7 @@ class _StorageSectionState extends ConsumerState<StorageSection> {
     ref.read(typeListProvider.notifier).refresh();
     ref.read(contentListProvider.notifier).refresh();
     ref.read(contentListProvider.notifier).retryPendingDownloads();
-    ref.read(selectedTypeProvider.notifier).state = null;
+    ref.read(selectedTypeProvider.notifier).select(null);
     _loadStorageInfo();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
 import 'package:mind_cabinet/core/theme/app_theme.dart';
+import 'package:mind_cabinet/core/window/window_service.dart';
 import 'package:mind_cabinet/data/repositories/content_repository.dart';
 import 'package:mind_cabinet/data/repositories/type_repository.dart';
 import 'package:mind_cabinet/features/home/home_screen.dart';
@@ -20,6 +21,9 @@ Future<void> main() async {
   await Hive.openBox<ContentType>(TypeRepository.boxName);
   await Hive.openBox<ContentItem>(ContentRepository.boxName);
   await Hive.openBox(SettingsNotifier.boxName);
+
+  // Restore/remember window bounds (desktop only; safe no-op otherwise).
+  await WindowService.instance.init();
 
   runApp(
     const ProviderScope(

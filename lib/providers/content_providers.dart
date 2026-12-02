@@ -4,6 +4,7 @@ import 'package:mind_cabinet/data/image_store.dart';
 import 'package:mind_cabinet/data/repositories/content_repository.dart';
 import 'package:mind_cabinet/models/content_item.dart';
 import 'package:mind_cabinet/providers/settings_provider.dart';
+import 'package:mind_cabinet/providers/type_providers.dart';
 
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   return ContentRepository();
@@ -113,9 +114,31 @@ class _ValueNotifier<T> extends Notifier<T> {
 }
 
 /// Currently selected type in the sidebar. null = "Biblioteca" (all items).
+///
+/// Honors "iniciar en la última sección": on first build, if that setting is
+/// on and a valid last section was stored, it restores it. Also persists the
+/// current section so the next launch can restore it.
+class SelectedTypeNotifier extends Notifier<String?> {
+  @override
+  String? build() {
+    final settings = ref.read(settingsProvider);
+    if (!settings.startOnLastSection) return null;
+    final last = ref.read(settingsProvider.notifier).lastSection;
+    if (last == null || last.isEmpty) return null;
+    // Restore only if the type still exists; otherwise fall back to Library.
+    final exists = ref.read(typeRepositoryProvider).getTypeById(last) != null;
+    return exists ? last : null;
+  }
+
+  /// Select a section (null = Library) and persist it as the last section.
+  void select(String? value) {
+    state = value;
+    ref.read(settingsProvider.notifier).saveLastSection(value);
+  }
+}
+
 final selectedTypeProvider =
-    NotifierProvider<_ValueNotifier<String?>, String?>(
-        () => _ValueNotifier<String?>(null));
+    NotifierProvider<SelectedTypeNotifier, String?>(SelectedTypeNotifier.new);
 
 /// Confirmed, global search query (matches title + description). It is only
 /// updated when the user presses Enter / submits, and is shared across all

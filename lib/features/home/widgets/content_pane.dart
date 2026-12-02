@@ -419,6 +419,11 @@ class _CardActions extends ConsumerWidget {
   }
 
   void _confirmDelete(BuildContext context, WidgetRef ref) {
+    // Respect the "confirm before delete" setting.
+    if (!ref.read(settingsProvider).confirmBeforeDelete) {
+      ref.read(contentListProvider.notifier).deleteItem(item.id);
+      return;
+    }
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
