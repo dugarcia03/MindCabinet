@@ -111,12 +111,14 @@ class _ValueNotifier<T> extends Notifier<T> {
   void set(T value) => state = value;
 }
 
-/// Currently selected type in the sidebar. null = "Resumen" (summary view).
+/// Currently selected type in the sidebar. null = "Biblioteca" (all items).
 final selectedTypeProvider =
     NotifierProvider<_ValueNotifier<String?>, String?>(
         () => _ValueNotifier<String?>(null));
 
-/// Free-text query (matches title + description).
+/// Confirmed, global search query (matches title + description). It is only
+/// updated when the user presses Enter / submits, and is shared across all
+/// sections. In-progress typing lives locally in each pane's controller.
 final searchQueryProvider =
     NotifierProvider<_ValueNotifier<String>, String>(
         () => _ValueNotifier<String>(''));

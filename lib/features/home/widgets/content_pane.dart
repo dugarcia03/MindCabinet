@@ -12,8 +12,17 @@ import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/settings_provider.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
 
-/// Right pane shown when a type is selected: toolbar (search, sort, view,
-/// add) + the filtered/sorted content as grid or list.
+/// Main content pane with toolbar (search, sort, view, add) + grid/list.
+///
+/// Used for both "Biblioteca" (all items, [typeId] == null) and a single
+/// content type. Search behaviour:
+///  - Typing only updates the local field (a draft); it does NOT filter and
+///    is NOT shared between sections.
+///  - Pressing Enter / tapping the search icon confirms the query into the
+///    global, shared [searchQueryProvider], which is what actually filters and
+///    what every section displays on entry.
+///  - Clearing the field (and submitting empty) resets the global query, so
+///    all sections show everything again.
 class ContentPane extends ConsumerStatefulWidget {
   const ContentPane({super.key});
 
@@ -27,7 +36,7 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
   @override
   void initState() {
     super.initState();
-    // Keep the field in sync with the provider (e.g. when it is reset).
+    // Show the confirmed global query when this pane appears.
     _searchController.text = ref.read(searchQueryProvider);
   }
 
@@ -37,20 +46,59 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
     super.dispose();
   }
 
+  void _submitSearch(String value) {
+    // Confirm the draft into the shared global query (filters + propagates).
+    ref.read(searchQueryProvider.notifier).state = value.trim();
+    setState(() {});
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    ref.read(searchQueryProvider.notifier).state = '';
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Keep the field aligned with the confirmed query when it changes
+    // elsewhere (e.g. cleared/confirmed from another section). Done via
+    // listen (not during build) to avoid mutating the controller in build.
+    ref.listen<String>(searchQueryProvider, (prev, next) {
+      if (_searchController.text != next) {
+        _searchController.text = next;
+        _searchController.selection =
+            TextSelection.collapsed(offset: next.length);
+        setState(() {});
+      }
+    });
+
+    // Changing section discards any unconfirmed draft: reset the field to the
+    // confirmed global query (so a typed-but-not-entered search doesn't leak
+    // into the next section).
+    ref.listen<String?>(selectedTypeProvider, (prev, next) {
+      final confirmed = ref.read(searchQueryProvider);
+      if (_searchController.text != confirmed) {
+        _searchController.text = confirmed;
+        _searchController.selection =
+            TextSelection.collapsed(offset: confirmed.length);
+        setState(() {});
+      }
+    });
+
     final selectedTypeId = ref.watch(selectedTypeProvider);
     final typesById = ref.watch(typeByIdProvider);
     final items = ref.watch(visibleContentProvider);
     final viewMode = ref.watch(settingsProvider).viewMode;
     final sortMode = ref.watch(sortModeProvider);
+    final confirmedQuery = ref.watch(searchQueryProvider);
 
-    final typeName = typesById[selectedTypeId]?.name ?? 'Contenido';
+    final title = selectedTypeId == null
+        ? 'Biblioteca'
+        : (typesById[selectedTypeId]?.name ?? 'Contenido');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Header + toolbar
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
           child: Column(
@@ -58,7 +106,7 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
             children: [
               Row(
                 children: [
-                  Text(typeName,
+                  Text(title,
                       style: Theme.of(context).textTheme.headlineSmall),
                   const Spacer(),
                   FilledButton.icon(
@@ -74,36 +122,34 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  // Search
                   Expanded(
                     child: TextField(
                       controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onChanged: (_) => setState(() {}), // refresh clear icon
+                      onSubmitted: _submitSearch,
                       decoration: InputDecoration(
                         isDense: true,
-                        prefixIcon: const Icon(Icons.search),
-                        hintText: 'Buscar por título o descripción…',
+                        prefixIcon: IconButton(
+                          icon: const Icon(Icons.search),
+                          tooltip: 'Buscar',
+                          onPressed: () =>
+                              _submitSearch(_searchController.text),
+                        ),
+                        hintText:
+                            'Buscar por título o descripción (Enter para aplicar)…',
                         border: const OutlineInputBorder(),
                         suffixIcon: _searchController.text.isEmpty
                             ? null
                             : IconButton(
                                 icon: const Icon(Icons.clear),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  ref
-                                      .read(searchQueryProvider.notifier)
-                                      .state = '';
-                                  setState(() {});
-                                },
+                                tooltip: 'Limpiar',
+                                onPressed: _clearSearch,
                               ),
                       ),
-                      onChanged: (v) {
-                        ref.read(searchQueryProvider.notifier).state = v;
-                        setState(() {}); // refresh clear button
-                      },
                     ),
                   ),
                   const SizedBox(width: 12),
-                  // Sort
                   DropdownButton<SortMode>(
                     value: sortMode,
                     borderRadius: BorderRadius.circular(8),
@@ -118,7 +164,6 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
                     ],
                   ),
                   const SizedBox(width: 8),
-                  // View toggle
                   IconButton.outlined(
                     tooltip: viewMode == ViewMode.grid
                         ? 'Ver como lista'
@@ -139,10 +184,12 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
           ),
         ),
         const Divider(height: 1),
-        // Content
         Expanded(
           child: items.isEmpty
-              ? _EmptyContent(hasSearch: ref.watch(searchQueryProvider).isNotEmpty)
+              ? _EmptyContent(
+                  hasSearch: confirmedQuery.isNotEmpty,
+                  isLibrary: selectedTypeId == null,
+                )
               : (viewMode == ViewMode.grid
                   ? _ContentGrid(items: items, typesById: typesById)
                   : _ContentList(items: items, typesById: typesById)),
@@ -154,10 +201,14 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
 
 class _EmptyContent extends StatelessWidget {
   final bool hasSearch;
-  const _EmptyContent({required this.hasSearch});
+  final bool isLibrary;
+  const _EmptyContent({required this.hasSearch, required this.isLibrary});
 
   @override
   Widget build(BuildContext context) {
+    final emptyMessage = isLibrary
+        ? 'Tu biblioteca está vacía.'
+        : 'Aún no hay contenido de este tipo.';
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -165,9 +216,7 @@ class _EmptyContent extends StatelessWidget {
           Icon(hasSearch ? Icons.search_off : Icons.inbox_outlined,
               size: 56, color: Colors.grey),
           const SizedBox(height: 12),
-          Text(hasSearch
-              ? 'Sin resultados para tu búsqueda.'
-              : 'Aún no hay contenido de este tipo.'),
+          Text(hasSearch ? 'Sin resultados para tu búsqueda.' : emptyMessage),
           if (!hasSearch) ...[
             const SizedBox(height: 4),
             const Text('Pulsa "Añadir" para crear el primero.',

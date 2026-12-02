@@ -18,7 +18,10 @@ persistencia local con **Hive** (sin servidores ni servicios externos).
   cuando vuelva la conexión.
 - Búsqueda por título/descripción + filtro por tipo + ordenamiento, combinables.
 - Vista en cuadrícula o lista (preferencia persistida).
-- Pantalla única de escritorio con barra lateral: **Resumen** + tipos + ajustes.
+- Pantalla única de escritorio con barra lateral: **Biblioteca** (todo el
+  contenido) + tipos + ajustes.
+- Búsqueda compartida: se escribe en cualquier sección y, al pulsar Enter, se
+  aplica y se comparte entre todas; borrar el campo limpia la búsqueda en todas.
 - Datos guardados localmente; persisten al cerrar y reabrir la app.
 
 ## Estructura

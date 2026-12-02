@@ -7,8 +7,8 @@ import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/settings_provider.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
 
-/// Left sidebar: "Resumen" entry, then user types with counts, then
-/// "Nuevo tipo" and footer actions (Ajustes / Acerca de).
+/// Left sidebar: "Biblioteca" entry, then user types with counts, then
+/// "Nuevo tipo" and footer actions (theme toggle / Ajustes / Acerca de).
 class Sidebar extends ConsumerWidget {
   const Sidebar({super.key});
 
@@ -48,10 +48,10 @@ class Sidebar extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 8),
               children: [
-                // Summary entry
+                // Library entry (all items).
                 _SidebarTile(
-                  icon: Icons.dashboard_outlined,
-                  label: 'Resumen',
+                  icon: Icons.local_library_outlined,
+                  label: 'Biblioteca',
                   selected: selected == null,
                   onTap: () =>
                       ref.read(selectedTypeProvider.notifier).state = null,
