@@ -227,7 +227,8 @@ class _ContentGrid extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 260,
-        mainAxisExtent: 280,
+        // Square image (~ card width) + title/type/description + actions row.
+        mainAxisExtent: 400,
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
@@ -243,11 +244,14 @@ class _ContentGrid extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Image / placeholder header
-                SizedBox(
-                  height: 130,
-                  width: double.infinity,
-                  child: ContentImage(item: item, placeholderIcon: icon),
+                // Square image / placeholder header (full card width).
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: ContentImage(
+                    item: item,
+                    placeholderIcon: icon,
+                    width: double.infinity,
+                  ),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),

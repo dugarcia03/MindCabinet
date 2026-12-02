@@ -126,15 +126,16 @@ class SummaryPane extends ConsumerWidget {
                   child: InkWell(
                     onTap: () => ContentDetailDialog.show(context, item.id),
                     child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          height: 110,
-                          width: double.infinity,
+                        AspectRatio(
+                          aspectRatio: 1,
                           child: ContentImage(
                             item: item,
                             placeholderIcon:
                                 iconFromCodePoint(type?.iconCodePoint),
+                            width: double.infinity,
                           ),
                         ),
                         Padding(

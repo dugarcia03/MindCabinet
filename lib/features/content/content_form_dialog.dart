@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:mind_cabinet/features/content/widgets/content_image.dart';
 import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/models/content_item.dart';
 import 'package:mind_cabinet/models/content_type.dart';
@@ -65,6 +66,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
   final List<_LinkRow> _linkRows = [];
 
   String? _selectedTypeId;
+  int _imageAlignment = 4; // center by default
 
   @override
   void initState() {
@@ -74,6 +76,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
       _titleController.text = item.title;
       _descriptionController.text = item.description;
       _imageUrlController.text = item.imageUrl ?? '';
+      _imageAlignment = item.imageAlignment ?? 4;
       _selectedTypeId = item.typeId;
       for (final link in item.links) {
         _linkRows.add(_LinkRow.from(link));
@@ -142,6 +145,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
       createdAt: editing?.createdAt ?? now,
       updatedAt: now,
       imageUrl: imageUrl.isEmpty ? null : imageUrl,
+      imageAlignment: imageUrl.isEmpty ? null : _imageAlignment,
     );
 
     ref
@@ -245,33 +249,39 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
                 ),
                 if (_imageUrlController.text.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      _imageUrlController.text.trim(),
-                      height: 140,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
-                        height: 140,
-                        alignment: Alignment.center,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        child: const Text('Vista previa no disponible'),
+                  Text('Vista previa y encuadre',
+                      style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Se mostrará como cuadrado (igual que en las tarjetas). '
+                    'Elige qué parte de la imagen conservar.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Square preview matching the final card crop.
+                      Expanded(
+                        child: AspectRatio(
+                          aspectRatio: 1,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: _SquarePreview(
+                              url: _imageUrlController.text.trim(),
+                              alignment: alignmentFromIndex(_imageAlignment),
+                            ),
+                          ),
+                        ),
                       ),
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return Container(
-                          height: 140,
-                          alignment: Alignment.center,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHighest,
-                          child: const CircularProgressIndicator(),
-                        );
-                      },
-                    ),
+                      const SizedBox(width: 16),
+                      // 3x3 alignment picker.
+                      _AlignmentGrid(
+                        selected: _imageAlignment,
+                        onSelected: (i) =>
+                            setState(() => _imageAlignment = i),
+                      ),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 24),
@@ -397,6 +407,96 @@ class _NoTypesHint extends StatelessWidget {
             child: const Text('Crear tipo'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Square network preview that mirrors the card crop (cover + alignment).
+class _SquarePreview extends StatelessWidget {
+  final String url;
+  final Alignment alignment;
+  const _SquarePreview({required this.url, required this.alignment});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Theme.of(context).colorScheme.surfaceContainerHighest;
+    return Image.network(
+      url,
+      fit: BoxFit.cover,
+      alignment: alignment,
+      errorBuilder: (_, __, ___) => Container(
+        color: bg,
+        alignment: Alignment.center,
+        child: const Padding(
+          padding: EdgeInsets.all(8),
+          child: Text('Vista previa no disponible',
+              textAlign: TextAlign.center),
+        ),
+      ),
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return Container(
+          color: bg,
+          alignment: Alignment.center,
+          child: const CircularProgressIndicator(),
+        );
+      },
+    );
+  }
+}
+
+/// 3x3 grid of buttons to pick which part of the image to keep when cropping.
+class _AlignmentGrid extends StatelessWidget {
+  final int selected;
+  final ValueChanged<int> onSelected;
+  const _AlignmentGrid({required this.selected, required this.onSelected});
+
+  static const List<IconData> _icons = [
+    Icons.north_west,
+    Icons.north,
+    Icons.north_east,
+    Icons.west,
+    Icons.center_focus_strong,
+    Icons.east,
+    Icons.south_west,
+    Icons.south,
+    Icons.south_east,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 132,
+      child: GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        children: List.generate(9, (i) {
+          final isSel = i == selected;
+          return InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => onSelected(i),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                color: isSel ? scheme.primaryContainer : scheme.surface,
+                border: Border.all(
+                  color: isSel ? scheme.primary : scheme.outlineVariant,
+                  width: isSel ? 2 : 1,
+                ),
+              ),
+              child: Icon(
+                _icons[i],
+                size: 18,
+                color: isSel ? scheme.onPrimaryContainer : scheme.outline,
+              ),
+            ),
+          );
+        }),
       ),
     );
   }

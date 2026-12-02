@@ -40,6 +40,12 @@ class ContentItem {
   @HiveField(8)
   final String? imagePath;
 
+  /// Which part of the image to keep when cropping to a square (0..8),
+  /// mapped as a 3x3 grid: 0=topLeft … 4=center … 8=bottomRight.
+  /// Null defaults to center (4).
+  @HiveField(9)
+  final int? imageAlignment;
+
   const ContentItem({
     required this.id,
     required this.title,
@@ -50,6 +56,7 @@ class ContentItem {
     required this.updatedAt,
     this.imageUrl,
     this.imagePath,
+    this.imageAlignment,
   });
 
   ContentItem copyWith({
@@ -60,6 +67,7 @@ class ContentItem {
     DateTime? updatedAt,
     String? imageUrl,
     String? imagePath,
+    int? imageAlignment,
   }) {
     return ContentItem(
       id: id,
@@ -71,12 +79,18 @@ class ContentItem {
       updatedAt: updatedAt ?? this.updatedAt,
       imageUrl: imageUrl ?? this.imageUrl,
       imagePath: imagePath ?? this.imagePath,
+      imageAlignment: imageAlignment ?? this.imageAlignment,
     );
   }
 
   /// Variant of copyWith that can explicitly clear the image fields to null
   /// (the normal copyWith can't set a nullable field back to null).
-  ContentItem withImage({String? imageUrl, String? imagePath}) {
+  /// Preserves [imageAlignment] unless overridden.
+  ContentItem withImage({
+    String? imageUrl,
+    String? imagePath,
+    int? imageAlignment,
+  }) {
     return ContentItem(
       id: id,
       title: title,
@@ -87,6 +101,7 @@ class ContentItem {
       updatedAt: updatedAt,
       imageUrl: imageUrl,
       imagePath: imagePath,
+      imageAlignment: imageAlignment ?? this.imageAlignment,
     );
   }
 }

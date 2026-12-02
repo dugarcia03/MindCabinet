@@ -26,13 +26,14 @@ class ContentItemAdapter extends TypeAdapter<ContentItem> {
       updatedAt: fields[6] as DateTime,
       imageUrl: fields[7] as String?,
       imagePath: fields[8] as String?,
+      imageAlignment: (fields[9] as num?)?.toInt(),
     );
   }
 
   @override
   void write(BinaryWriter writer, ContentItem obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -50,7 +51,9 @@ class ContentItemAdapter extends TypeAdapter<ContentItem> {
       ..writeByte(7)
       ..write(obj.imageUrl)
       ..writeByte(8)
-      ..write(obj.imagePath);
+      ..write(obj.imagePath)
+      ..writeByte(9)
+      ..write(obj.imageAlignment);
   }
 
   @override
