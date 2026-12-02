@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:mind_cabinet/features/settings/settings_screen.dart';
 
-/// App version shown across the About section.
+/// App metadata shown across the About views. Edit here to update everywhere.
 const String kAppVersion = '1.0.0';
+const String kAppAuthor = 'Duvs';
+const String kAppDate = 'Diciembre 2026';
 
 /// About the application: name, version, project info, licenses, credits.
 class AboutSection extends StatelessWidget {
@@ -38,6 +40,8 @@ class AboutSection extends StatelessWidget {
                     Text('MindCabinet',
                         style: Theme.of(context).textTheme.titleLarge),
                     Text('Versión $kAppVersion',
+                        style: Theme.of(context).textTheme.bodyMedium),
+                    Text('Creado por $kAppAuthor · $kAppDate',
                         style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
