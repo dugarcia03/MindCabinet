@@ -64,6 +64,42 @@ flutter run -d linux     # o: -d windows
 > modificas los modelos, regenéralos con:
 > `dart run build_runner build --delete-conflicting-outputs`
 
+## Versión portable (Windows)
+
+La app se distribuye como **carpeta portable** (sin instalador): se descomprime
+y se ejecuta, sin instalar nada.
+
+### Opción rápida (script)
+
+Desde la raíz del proyecto, en PowerShell:
+
+```powershell
+.\scripts\build_portable.ps1
+```
+
+Genera `dist\MindCabinet-portable-win-x64-<versión>.zip`.
+
+### Opción manual
+
+```bash
+flutter build windows --release
+```
+
+El resultado queda en `build\windows\x64\runner\Release\`. Esa carpeta completa
+es portable: comprímela en un `.zip` o cópiala a otra ubicación / USB.
+
+### Notas
+
+- Requiere Visual Studio con "Desktop development with C++" (lo mismo que para
+  `flutter run -d windows`).
+- Mueve/copia **la carpeta completa** (`mind_cabinet.exe` + las DLL + `data\`),
+  no solo el `.exe`.
+- Los datos del usuario (biblioteca, imágenes en caché) se guardan en el perfil
+  del usuario de Windows (`%APPDATA%`), no junto al ejecutable. La ruta exacta
+  se muestra en **Ajustes → Almacenamiento y datos**.
+- Puedes seguir desarrollando y volver a ejecutar el build cuando quieras una
+  versión nueva; cada build refleja el estado actual del código.
+
 ## Temas y color
 
 - **Modo claro / oscuro / sistema:** por defecto sigue la configuración del
