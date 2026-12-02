@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 
+import 'package:mind_cabinet/core/settings/app_settings.dart';
 import 'package:mind_cabinet/core/theme/app_theme.dart';
 import 'package:mind_cabinet/core/window/window_service.dart';
 import 'package:mind_cabinet/data/repositories/content_repository.dart';
