@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:mind_cabinet/features/settings/settings_dialog.dart';
+import 'package:mind_cabinet/features/settings/about_dialog.dart';
+import 'package:mind_cabinet/features/settings/settings_screen.dart';
 import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/settings_provider.dart';
@@ -102,7 +103,7 @@ class Sidebar extends ConsumerWidget {
             child: Row(
               children: [
                 TextButton.icon(
-                  onPressed: () => SettingsDialog.show(context),
+                  onPressed: () => SettingsScreen.open(context),
                   icon: const Icon(Icons.settings_outlined),
                   label: const Text('Ajustes'),
                 ),

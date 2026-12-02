@@ -3,6 +3,7 @@ import 'package:mind_cabinet/core/settings/app_settings.dart';
 import 'package:mind_cabinet/data/image_store.dart';
 import 'package:mind_cabinet/data/repositories/content_repository.dart';
 import 'package:mind_cabinet/models/content_item.dart';
+import 'package:mind_cabinet/providers/settings_provider.dart';
 
 final contentRepositoryProvider = Provider<ContentRepository>((ref) {
   return ContentRepository();
@@ -123,10 +124,16 @@ final searchQueryProvider =
     NotifierProvider<_ValueNotifier<String>, String>(
         () => _ValueNotifier<String>(''));
 
-/// Current sort mode.
+/// Active sort mode. Initialized from the user's saved default sort.
+class SortModeNotifier extends Notifier<SortMode> {
+  @override
+  SortMode build() => ref.read(settingsProvider).defaultSort;
+
+  void set(SortMode value) => state = value;
+}
+
 final sortModeProvider =
-    NotifierProvider<_ValueNotifier<SortMode>, SortMode>(
-        () => _ValueNotifier<SortMode>(SortMode.nameAsc));
+    NotifierProvider<SortModeNotifier, SortMode>(SortModeNotifier.new);
 
 /// The content shown in the right pane: all items passed through
 /// search -> type filter -> sort, combined.

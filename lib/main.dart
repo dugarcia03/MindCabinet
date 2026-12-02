@@ -34,11 +34,15 @@ class MindCabinetApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final scale = settings.fontSize.scale;
+    final density = settings.density.visualDensity;
     return MaterialApp(
       title: 'MindCabinet',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(settings.lightSeed),
-      darkTheme: AppTheme.dark(settings.darkSeed),
+      theme: AppTheme.light(settings.lightSeed,
+          textScale: scale, density: density),
+      darkTheme: AppTheme.dark(settings.darkSeed,
+          textScale: scale, density: density),
       themeMode: settings.themeMode,
       home: const HomeScreen(),
     );

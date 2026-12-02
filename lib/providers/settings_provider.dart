@@ -10,6 +10,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const String _themeModeKey = 'themeMode';
   static const String _lightSeedKey = 'lightSeed';
   static const String _darkSeedKey = 'darkSeed';
+  static const String _fontSizeKey = 'fontSize';
+  static const String _densityKey = 'density';
+  static const String _defaultSortKey = 'defaultSort';
 
   Box get _box => Hive.box(boxName);
 
@@ -30,6 +33,24 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final lightSeedValue = _box.get(_lightSeedKey) as int?;
     final darkSeedValue = _box.get(_darkSeedKey) as int?;
 
+    final storedFont = _box.get(_fontSizeKey) as String?;
+    final fontSize = FontSize.values.firstWhere(
+      (f) => f.name == storedFont,
+      orElse: () => FontSize.medium,
+    );
+
+    final storedDensity = _box.get(_densityKey) as String?;
+    final density = DisplayDensity.values.firstWhere(
+      (d) => d.name == storedDensity,
+      orElse: () => DisplayDensity.standard,
+    );
+
+    final storedSort = _box.get(_defaultSortKey) as String?;
+    final defaultSort = SortMode.values.firstWhere(
+      (s) => s.name == storedSort,
+      orElse: () => SortMode.nameAsc,
+    );
+
     return AppSettings(
       viewMode: viewMode,
       themeMode: themeMode,
@@ -37,12 +58,30 @@ class SettingsNotifier extends Notifier<AppSettings> {
           lightSeedValue != null ? Color(lightSeedValue) : kDefaultLightSeed,
       darkSeed:
           darkSeedValue != null ? Color(darkSeedValue) : kDefaultDarkSeed,
+      fontSize: fontSize,
+      density: density,
+      defaultSort: defaultSort,
     );
   }
 
   void setViewMode(ViewMode mode) {
     _box.put(_viewModeKey, mode.name);
     state = state.copyWith(viewMode: mode);
+  }
+
+  void setFontSize(FontSize size) {
+    _box.put(_fontSizeKey, size.name);
+    state = state.copyWith(fontSize: size);
+  }
+
+  void setDensity(DisplayDensity density) {
+    _box.put(_densityKey, density.name);
+    state = state.copyWith(density: density);
+  }
+
+  void setDefaultSort(SortMode sort) {
+    _box.put(_defaultSortKey, sort.name);
+    state = state.copyWith(defaultSort: sort);
   }
 
   void setThemeMode(ThemeMode mode) {

@@ -26,6 +26,43 @@ extension SortModeLabel on SortMode {
   }
 }
 
+/// Relative font size.
+enum FontSize { small, medium, large }
+
+extension FontSizeInfo on FontSize {
+  String get label => switch (this) {
+        FontSize.small => 'Pequeña',
+        FontSize.medium => 'Mediana',
+        FontSize.large => 'Grande',
+      };
+
+  double get scale => switch (this) {
+        FontSize.small => 0.9,
+        FontSize.medium => 1.0,
+        FontSize.large => 1.15,
+      };
+}
+
+/// Visual density of list/controls.
+enum DisplayDensity { compact, standard, comfortable }
+
+extension DisplayDensityInfo on DisplayDensity {
+  String get label => switch (this) {
+        DisplayDensity.compact => 'Compacta',
+        DisplayDensity.standard => 'Estándar',
+        DisplayDensity.comfortable => 'Cómoda',
+      };
+
+  VisualDensity get visualDensity => switch (this) {
+        DisplayDensity.compact => VisualDensity.compact,
+        DisplayDensity.standard => VisualDensity.standard,
+        DisplayDensity.comfortable => const VisualDensity(
+            horizontal: 2,
+            vertical: 2,
+          ),
+      };
+}
+
 /// Default wood-tone seed colors (used when the user hasn't picked one).
 const Color kDefaultLightSeed = Color(0xFFBA8C63);
 const Color kDefaultDarkSeed = Color(0xFFBA8C63);
@@ -43,11 +80,23 @@ class AppSettings {
   /// Seed color used to generate the dark theme.
   final Color darkSeed;
 
+  /// Relative font size.
+  final FontSize fontSize;
+
+  /// Visual density.
+  final DisplayDensity density;
+
+  /// Default sort order applied on first run / when reset.
+  final SortMode defaultSort;
+
   const AppSettings({
     this.viewMode = ViewMode.grid,
     this.themeMode = ThemeMode.system,
     this.lightSeed = kDefaultLightSeed,
     this.darkSeed = kDefaultDarkSeed,
+    this.fontSize = FontSize.medium,
+    this.density = DisplayDensity.standard,
+    this.defaultSort = SortMode.nameAsc,
   });
 
   AppSettings copyWith({
@@ -55,12 +104,18 @@ class AppSettings {
     ThemeMode? themeMode,
     Color? lightSeed,
     Color? darkSeed,
+    FontSize? fontSize,
+    DisplayDensity? density,
+    SortMode? defaultSort,
   }) {
     return AppSettings(
       viewMode: viewMode ?? this.viewMode,
       themeMode: themeMode ?? this.themeMode,
       lightSeed: lightSeed ?? this.lightSeed,
       darkSeed: darkSeed ?? this.darkSeed,
+      fontSize: fontSize ?? this.fontSize,
+      density: density ?? this.density,
+      defaultSort: defaultSort ?? this.defaultSort,
     );
   }
 }
