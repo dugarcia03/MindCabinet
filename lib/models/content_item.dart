@@ -32,6 +32,14 @@ class ContentItem {
   @HiveField(6)
   final DateTime updatedAt;
 
+  /// Original image URL the user pasted (source of truth for re-downloading).
+  @HiveField(7)
+  final String? imageUrl;
+
+  /// Absolute path to the locally-cached image file (for offline display).
+  @HiveField(8)
+  final String? imagePath;
+
   const ContentItem({
     required this.id,
     required this.title,
@@ -40,6 +48,8 @@ class ContentItem {
     required this.links,
     required this.createdAt,
     required this.updatedAt,
+    this.imageUrl,
+    this.imagePath,
   });
 
   ContentItem copyWith({
@@ -48,6 +58,8 @@ class ContentItem {
     String? description,
     List<RelatedLink>? links,
     DateTime? updatedAt,
+    String? imageUrl,
+    String? imagePath,
   }) {
     return ContentItem(
       id: id,
@@ -57,6 +69,24 @@ class ContentItem {
       links: links ?? this.links,
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      imageUrl: imageUrl ?? this.imageUrl,
+      imagePath: imagePath ?? this.imagePath,
+    );
+  }
+
+  /// Variant of copyWith that can explicitly clear the image fields to null
+  /// (the normal copyWith can't set a nullable field back to null).
+  ContentItem withImage({String? imageUrl, String? imagePath}) {
+    return ContentItem(
+      id: id,
+      title: title,
+      typeId: typeId,
+      description: description,
+      links: links,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      imageUrl: imageUrl,
+      imagePath: imagePath,
     );
   }
 }

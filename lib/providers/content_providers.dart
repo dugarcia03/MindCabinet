@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mind_cabinet/core/settings/app_settings.dart';
+import 'package:mind_cabinet/data/image_store.dart';
 import 'package:mind_cabinet/data/repositories/content_repository.dart';
 import 'package:mind_cabinet/models/content_item.dart';
 
@@ -10,21 +11,74 @@ final contentRepositoryProvider = Provider<ContentRepository>((ref) {
 /// Reactive source of truth: all items from Hive.
 class ContentListNotifier extends Notifier<List<ContentItem>> {
   @override
-  List<ContentItem> build() => _repo.getAllItems();
+  List<ContentItem> build() {
+    final items = _repo.getAllItems();
+    // Fire-and-forget: try to fetch any images that are missing locally.
+    Future.microtask(_downloadMissingImages);
+    return items;
+  }
 
   ContentRepository get _repo => ref.read(contentRepositoryProvider);
+  ImageStore get _images => ImageStore.instance;
 
   void refresh() => state = _repo.getAllItems();
 
-  Future<void> saveItem(ContentItem item) async {
-    await _repo.saveItem(item);
+  /// Save an item. If its [imageUrl] changed (or has no local copy yet),
+  /// download it; keep the item (with placeholder) if download fails.
+  ///
+  /// [previous] is the item before editing, used to detect URL changes and
+  /// clean up a replaced image file.
+  Future<void> saveItem(ContentItem item, {ContentItem? previous}) async {
+    final oldUrl = previous?.imageUrl;
+    final oldPath = previous?.imagePath;
+    final urlChanged = oldUrl != item.imageUrl;
+
+    var toSave = item;
+
+    if (item.imageUrl == null || item.imageUrl!.trim().isEmpty) {
+      // No image requested: drop any previous local file.
+      if (oldPath != null) await _images.deleteFor(item.id);
+      toSave = item.withImage(imageUrl: null, imagePath: null);
+    } else if (urlChanged) {
+      // New/changed URL: remove old file, try to download the new one.
+      if (oldPath != null) await _images.deleteFor(item.id);
+      final localPath = await _images.download(item.id, item.imageUrl!);
+      // If download fails, keep the URL so we can retry later (placeholder now).
+      toSave = item.withImage(imageUrl: item.imageUrl, imagePath: localPath);
+    } else {
+      // Same URL: keep whatever local path we had.
+      toSave = item.withImage(imageUrl: item.imageUrl, imagePath: oldPath);
+    }
+
+    await _repo.saveItem(toSave);
     refresh();
   }
 
   Future<void> deleteItem(String id) async {
+    await _images.deleteFor(id);
     await _repo.deleteItem(id);
     refresh();
   }
+
+  /// Retry downloading images for items that have a URL but no valid local file
+  /// (e.g. there was no connection when they were created).
+  Future<void> _downloadMissingImages() async {
+    var changed = false;
+    for (final item in _repo.getAllItems()) {
+      final url = item.imageUrl;
+      if (url == null || url.trim().isEmpty) continue;
+      if (await _images.localExists(item.imagePath)) continue;
+      final path = await _images.download(item.id, url);
+      if (path != null) {
+        await _repo.saveItem(item.withImage(imageUrl: url, imagePath: path));
+        changed = true;
+      }
+    }
+    if (changed) refresh();
+  }
+
+  /// Public trigger to retry pending downloads (e.g. from a detail view).
+  Future<void> retryPendingDownloads() => _downloadMissingImages();
 }
 
 final contentListProvider =

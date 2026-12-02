@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:mind_cabinet/features/content/content_form_dialog.dart';
+import 'package:mind_cabinet/features/content/widgets/content_image.dart';
+import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/models/content_item.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
@@ -72,6 +74,17 @@ class ContentDetailDialog extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (item.imagePath != null || item.imageUrl != null) ...[
+                ContentImage(
+                  item: item,
+                  placeholderIcon:
+                      iconFromCodePoint(typesById[item.typeId]?.iconCodePoint),
+                  height: 220,
+                  width: double.infinity,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                const SizedBox(height: 16),
+              ],
               Chip(label: Text(typeName)),
               const SizedBox(height: 16),
               if (item.description.isNotEmpty) ...[

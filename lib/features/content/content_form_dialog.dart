@@ -61,6 +61,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final _imageUrlController = TextEditingController();
   final List<_LinkRow> _linkRows = [];
 
   String? _selectedTypeId;
@@ -72,6 +73,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
     if (item != null) {
       _titleController.text = item.title;
       _descriptionController.text = item.description;
+      _imageUrlController.text = item.imageUrl ?? '';
       _selectedTypeId = item.typeId;
       for (final link in item.links) {
         _linkRows.add(_LinkRow.from(link));
@@ -79,12 +81,14 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
     } else {
       _selectedTypeId = widget.initialTypeId;
     }
+    _imageUrlController.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _imageUrlController.dispose();
     for (final row in _linkRows) {
       row.dispose();
     }
@@ -128,6 +132,7 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
 
     final editing = widget.itemToEdit;
     final now = DateTime.now();
+    final imageUrl = _imageUrlController.text.trim();
     final item = ContentItem(
       id: editing?.id ?? const Uuid().v4(),
       title: _titleController.text.trim(),
@@ -136,9 +141,12 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
       links: links,
       createdAt: editing?.createdAt ?? now,
       updatedAt: now,
+      imageUrl: imageUrl.isEmpty ? null : imageUrl,
     );
 
-    ref.read(contentListProvider.notifier).saveItem(item);
+    ref
+        .read(contentListProvider.notifier)
+        .saveItem(item, previous: editing);
     Navigator.pop(context);
   }
 
@@ -211,6 +219,61 @@ class _ContentFormDialogState extends ConsumerState<ContentFormDialog> {
                   ),
                   maxLines: 4,
                 ),
+                const SizedBox(height: 16),
+
+                // Image URL + preview. The image is downloaded and stored
+                // locally when saving, so it also shows offline afterwards.
+                TextFormField(
+                  controller: _imageUrlController,
+                  decoration: const InputDecoration(
+                    labelText: 'URL de imagen (opcional)',
+                    hintText: 'https://…/poster.jpg',
+                    helperText:
+                        'Se descargará y guardará para verla sin conexión.',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.image_outlined),
+                  ),
+                  validator: (v) {
+                    final text = (v ?? '').trim();
+                    if (text.isEmpty) return null;
+                    final uri = Uri.tryParse(text);
+                    if (uri == null || !uri.hasScheme) {
+                      return 'URL no válida (incluye http/https)';
+                    }
+                    return null;
+                  },
+                ),
+                if (_imageUrlController.text.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.network(
+                      _imageUrlController.text.trim(),
+                      height: 140,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        height: 140,
+                        alignment: Alignment.center,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
+                        child: const Text('Vista previa no disponible'),
+                      ),
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return Container(
+                          height: 140,
+                          alignment: Alignment.center,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
+                          child: const CircularProgressIndicator(),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 24),
 
                 // Related links

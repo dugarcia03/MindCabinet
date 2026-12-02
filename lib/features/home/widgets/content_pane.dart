@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mind_cabinet/core/settings/app_settings.dart';
 import 'package:mind_cabinet/features/content/content_detail_dialog.dart';
 import 'package:mind_cabinet/features/content/content_form_dialog.dart';
+import 'package:mind_cabinet/features/content/widgets/content_image.dart';
+import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/models/content_item.dart';
+import 'package:mind_cabinet/models/content_type.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/settings_provider.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
@@ -141,8 +144,8 @@ class _ContentPaneState extends ConsumerState<ContentPane> {
           child: items.isEmpty
               ? _EmptyContent(hasSearch: ref.watch(searchQueryProvider).isNotEmpty)
               : (viewMode == ViewMode.grid
-                  ? _ContentGrid(items: items)
-                  : _ContentList(items: items)),
+                  ? _ContentGrid(items: items, typesById: typesById)
+                  : _ContentList(items: items, typesById: typesById)),
         ),
       ],
     );
@@ -178,7 +181,8 @@ class _EmptyContent extends StatelessWidget {
 
 class _ContentList extends ConsumerWidget {
   final List<ContentItem> items;
-  const _ContentList({required this.items});
+  final Map<String, ContentType> typesById;
+  const _ContentList({required this.items, required this.typesById});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -188,23 +192,22 @@ class _ContentList extends ConsumerWidget {
       separatorBuilder: (_, __) => const SizedBox(height: 4),
       itemBuilder: (context, index) {
         final item = items[index];
+        final icon = iconFromCodePoint(typesById[item.typeId]?.iconCodePoint);
         return Card(
           child: ListTile(
+            leading: ContentImage(
+              item: item,
+              placeholderIcon: icon,
+              height: 48,
+              width: 48,
+              borderRadius: BorderRadius.circular(8),
+            ),
             title: Text(item.title),
             subtitle: item.description.isEmpty
                 ? null
                 : Text(item.description,
                     maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: item.links.isEmpty
-                ? null
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.link, size: 18),
-                      const SizedBox(width: 4),
-                      Text('${item.links.length}'),
-                    ],
-                  ),
+            trailing: _CardActions(item: item),
             onTap: () => ContentDetailDialog.show(context, item.id),
           ),
         );
@@ -215,65 +218,174 @@ class _ContentList extends ConsumerWidget {
 
 class _ContentGrid extends StatelessWidget {
   final List<ContentItem> items;
-  const _ContentGrid({required this.items});
+  final Map<String, ContentType> typesById;
+  const _ContentGrid({required this.items, required this.typesById});
 
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 280,
-        mainAxisExtent: 160,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+        maxCrossAxisExtent: 260,
+        mainAxisExtent: 280,
+        crossAxisSpacing: 16,
+        mainAxisSpacing: 16,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
+        final type = typesById[item.typeId];
+        final icon = iconFromCodePoint(type?.iconCodePoint);
         return Card(
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
             onTap: () => ContentDetailDialog.show(context, item.id),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Image / placeholder header
+                SizedBox(
+                  height: 130,
+                  width: double.infinity,
+                  child: ContentImage(item: item, placeholderIcon: icon),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (type != null) ...[
+                        const SizedBox(height: 4),
+                        _TypeTag(label: type.name),
+                      ],
+                      const SizedBox(height: 6),
+                      Text(
+                        item.description.isEmpty
+                            ? 'Sin descripción'
+                            : item.description,
+                        style: Theme.of(context).textTheme.bodySmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 6),
-                  Expanded(
-                    child: Text(
-                      item.description.isEmpty
-                          ? 'Sin descripción'
-                          : item.description,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (item.links.isNotEmpty)
-                    Row(
-                      children: [
-                        const Icon(Icons.link, size: 16),
-                        const SizedBox(width: 4),
-                        Text('${item.links.length} enlace(s)',
+                ),
+                const Spacer(),
+                // Footer actions
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      if (item.links.isNotEmpty) ...[
+                        const SizedBox(width: 8),
+                        const Icon(Icons.link, size: 15),
+                        const SizedBox(width: 3),
+                        Text('${item.links.length}',
                             style: Theme.of(context).textTheme.labelSmall),
                       ],
-                    ),
-                ],
-              ),
+                      const Spacer(),
+                      _CardActions(item: item),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+}
+
+/// Small colored tag showing the content type name.
+class _TypeTag extends StatelessWidget {
+  final String label;
+  const _TypeTag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: scheme.onSecondaryContainer,
+            ),
+      ),
+    );
+  }
+}
+
+/// Quick view / edit / delete icons shown on each card.
+class _CardActions extends ConsumerWidget {
+  final ContentItem item;
+  const _CardActions({required this.item});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.visibility_outlined),
+          iconSize: 18,
+          tooltip: 'Ver',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => ContentDetailDialog.show(context, item.id),
+        ),
+        IconButton(
+          icon: const Icon(Icons.edit_outlined),
+          iconSize: 18,
+          tooltip: 'Editar',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => ContentFormDialog.show(context, itemToEdit: item),
+        ),
+        IconButton(
+          icon: const Icon(Icons.delete_outline),
+          iconSize: 18,
+          tooltip: 'Eliminar',
+          visualDensity: VisualDensity.compact,
+          onPressed: () => _confirmDelete(context, ref),
+        ),
+      ],
+    );
+  }
+
+  void _confirmDelete(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('¿Eliminar contenido?'),
+        content: Text(
+            'Se eliminará "${item.title}". Esta acción no se puede deshacer.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              ref.read(contentListProvider.notifier).deleteItem(item.id);
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
     );
   }
 }

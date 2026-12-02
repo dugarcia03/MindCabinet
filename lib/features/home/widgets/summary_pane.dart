@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:mind_cabinet/features/content/content_detail_dialog.dart';
 import 'package:mind_cabinet/features/content/content_form_dialog.dart';
+import 'package:mind_cabinet/features/content/widgets/content_image.dart';
 import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
@@ -96,6 +97,7 @@ class SummaryPane extends ConsumerWidget {
         Text('Añadidos recientemente',
             style: Theme.of(context).textTheme.titleLarge),
         const Divider(),
+        const SizedBox(height: 8),
         if (recentTop.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
@@ -111,16 +113,59 @@ class SummaryPane extends ConsumerWidget {
             ),
           )
         else
-          ...recentTop.map((item) {
-            final typeName =
-                types.where((t) => t.id == item.typeId).firstOrNull?.name ?? '';
-            return ListTile(
-              leading: const Icon(Icons.article_outlined),
-              title: Text(item.title),
-              subtitle: Text(typeName),
-              onTap: () => ContentDetailDialog.show(context, item.id),
-            );
-          }),
+          Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: recentTop.map((item) {
+              final type =
+                  types.where((t) => t.id == item.typeId).firstOrNull;
+              return SizedBox(
+                width: 220,
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => ContentDetailDialog.show(context, item.id),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: 110,
+                          width: double.infinity,
+                          child: ContentImage(
+                            item: item,
+                            placeholderIcon:
+                                iconFromCodePoint(type?.iconCodePoint),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                type?.name ?? '',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
       ],
     );
   }
@@ -137,19 +182,44 @@ class _StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      width: 180,
-      padding: const EdgeInsets.all(20),
+      width: 240,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, color: scheme.primary),
-          const SizedBox(height: 12),
-          Text(value, style: Theme.of(context).textTheme.headlineMedium),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: scheme.primaryContainer,
+                  ),
+                  child: Icon(icon, color: scheme.onPrimaryContainer),
+                ),
+                const SizedBox(width: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(value,
+                        style: Theme.of(context).textTheme.headlineMedium),
+                    Text(label, style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          // Accent bar at the bottom, like the mockup.
+          Container(height: 6, color: scheme.primary),
         ],
       ),
     );

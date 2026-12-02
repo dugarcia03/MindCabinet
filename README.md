@@ -12,6 +12,10 @@ persistencia local con **Hive** (sin servidores ni servicios externos).
 - CRUD completo de contenido: crear, ver, editar y eliminar.
 - Cada elemento: título, tipo, descripción y enlaces relacionados (videos,
   resúmenes, artículos… no solo videos).
+- Imagen por URL: al pegar un enlace, la app **descarga y guarda la imagen
+  localmente** para mostrarla sin conexión. Si no hay internet al momento,
+  guarda el ítem con un placeholder y reintenta la descarga automáticamente
+  cuando vuelva la conexión.
 - Búsqueda por título/descripción + filtro por tipo + ordenamiento, combinables.
 - Vista en cuadrícula o lista (preferencia persistida).
 - Pantalla única de escritorio con barra lateral: **Resumen** + tipos + ajustes.
