@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import 'package:mind_cabinet/core/settings/app_settings.dart';
 import 'package:mind_cabinet/features/content/content_form_dialog.dart';
+import 'package:mind_cabinet/features/content/link_handler.dart';
 import 'package:mind_cabinet/features/content/widgets/content_image.dart';
 import 'package:mind_cabinet/features/types/type_form_dialog.dart';
 import 'package:mind_cabinet/models/content_item.dart';
 import 'package:mind_cabinet/providers/content_providers.dart';
+import 'package:mind_cabinet/providers/settings_provider.dart';
 import 'package:mind_cabinet/providers/type_providers.dart';
 
 /// Read-only detail view of a content item, with edit/delete actions and
@@ -22,23 +24,14 @@ class ContentDetailDialog extends ConsumerWidget {
     );
   }
 
-  Future<void> _openLink(BuildContext context, String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!ok && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo abrir: $url')),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Watch the list so the dialog updates if the item changes.
     final items = ref.watch(contentListProvider);
     final item = items.where((i) => i.id == itemId).firstOrNull;
     final typesById = ref.watch(typeByIdProvider);
+    final isCopy =
+        ref.watch(settingsProvider).linkAction == LinkAction.copy;
 
     if (item == null) {
       return const AlertDialog(
@@ -116,11 +109,13 @@ class ContentDetailDialog extends ConsumerWidget {
                         ],
                       ),
                       trailing: IconButton(
-                        icon: const Icon(Icons.open_in_new),
-                        tooltip: 'Abrir',
-                        onPressed: () => _openLink(context, link.url),
+                        icon: Icon(
+                            isCopy ? Icons.copy : Icons.open_in_new),
+                        tooltip: isCopy ? 'Copiar' : 'Abrir',
+                        onPressed: () =>
+                            handleLinkTap(context, ref, link.url),
                       ),
-                      onTap: () => _openLink(context, link.url),
+                      onTap: () => handleLinkTap(context, ref, link.url),
                     )),
             ],
           ),

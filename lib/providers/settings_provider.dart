@@ -13,6 +13,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
   static const String _fontSizeKey = 'fontSize';
   static const String _densityKey = 'density';
   static const String _defaultSortKey = 'defaultSort';
+  static const String _confirmOpenKey = 'confirmBeforeOpenLink';
+  static const String _linkActionKey = 'linkAction';
 
   Box get _box => Hive.box(boxName);
 
@@ -51,6 +53,14 @@ class SettingsNotifier extends Notifier<AppSettings> {
       orElse: () => SortMode.nameAsc,
     );
 
+    final confirmOpen = _box.get(_confirmOpenKey) as bool? ?? false;
+
+    final storedLinkAction = _box.get(_linkActionKey) as String?;
+    final linkAction = LinkAction.values.firstWhere(
+      (a) => a.name == storedLinkAction,
+      orElse: () => LinkAction.open,
+    );
+
     return AppSettings(
       viewMode: viewMode,
       themeMode: themeMode,
@@ -61,6 +71,8 @@ class SettingsNotifier extends Notifier<AppSettings> {
       fontSize: fontSize,
       density: density,
       defaultSort: defaultSort,
+      confirmBeforeOpenLink: confirmOpen,
+      linkAction: linkAction,
     );
   }
 
@@ -82,6 +94,16 @@ class SettingsNotifier extends Notifier<AppSettings> {
   void setDefaultSort(SortMode sort) {
     _box.put(_defaultSortKey, sort.name);
     state = state.copyWith(defaultSort: sort);
+  }
+
+  void setConfirmBeforeOpenLink(bool value) {
+    _box.put(_confirmOpenKey, value);
+    state = state.copyWith(confirmBeforeOpenLink: value);
+  }
+
+  void setLinkAction(LinkAction action) {
+    _box.put(_linkActionKey, action.name);
+    state = state.copyWith(linkAction: action);
   }
 
   void setThemeMode(ThemeMode mode) {

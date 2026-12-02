@@ -43,6 +43,16 @@ extension FontSizeInfo on FontSize {
       };
 }
 
+/// What happens when the user clicks a related link.
+enum LinkAction { open, copy }
+
+extension LinkActionInfo on LinkAction {
+  String get label => switch (this) {
+        LinkAction.open => 'Abrir en el navegador',
+        LinkAction.copy => 'Copiar al portapapeles',
+      };
+}
+
 /// Visual density of list/controls.
 enum DisplayDensity { compact, standard, comfortable }
 
@@ -89,6 +99,12 @@ class AppSettings {
   /// Default sort order applied on first run / when reset.
   final SortMode defaultSort;
 
+  /// Ask for confirmation before opening an external link.
+  final bool confirmBeforeOpenLink;
+
+  /// What a click on a link does (open vs copy).
+  final LinkAction linkAction;
+
   const AppSettings({
     this.viewMode = ViewMode.grid,
     this.themeMode = ThemeMode.system,
@@ -97,6 +113,8 @@ class AppSettings {
     this.fontSize = FontSize.medium,
     this.density = DisplayDensity.standard,
     this.defaultSort = SortMode.nameAsc,
+    this.confirmBeforeOpenLink = false,
+    this.linkAction = LinkAction.open,
   });
 
   AppSettings copyWith({
@@ -107,6 +125,8 @@ class AppSettings {
     FontSize? fontSize,
     DisplayDensity? density,
     SortMode? defaultSort,
+    bool? confirmBeforeOpenLink,
+    LinkAction? linkAction,
   }) {
     return AppSettings(
       viewMode: viewMode ?? this.viewMode,
@@ -116,6 +136,9 @@ class AppSettings {
       fontSize: fontSize ?? this.fontSize,
       density: density ?? this.density,
       defaultSort: defaultSort ?? this.defaultSort,
+      confirmBeforeOpenLink:
+          confirmBeforeOpenLink ?? this.confirmBeforeOpenLink,
+      linkAction: linkAction ?? this.linkAction,
     );
   }
 }
