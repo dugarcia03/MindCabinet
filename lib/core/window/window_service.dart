@@ -21,9 +21,9 @@ class WindowService with WindowListener {
 
   bool _enabled = false;
 
-  /// Only desktop platforms support window management.
+  /// Supported desktop platforms (Windows and Linux).
   static bool get _isDesktop =>
-      !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+      !kIsWeb && (Platform.isWindows || Platform.isLinux);
 
   Box get _box => Hive.box(SettingsNotifier.boxName);
 

@@ -51,13 +51,13 @@ lib/
 ## Requisitos
 
 - Flutter SDK 3.13.7 o superior (Dart `^3.13.7`).
-- Soporte de escritorio habilitado (Linux, Windows o macOS).
+- Soporte de escritorio habilitado (Linux o Windows).
 
 ## Ejecutar
 
 ```bash
 flutter pub get
-flutter run -d linux     # o: -d windows / -d macos
+flutter run -d linux     # o: -d windows
 ```
 
 > Los adapters de Hive (`*.g.dart`) están incluidos en el repositorio. Si
