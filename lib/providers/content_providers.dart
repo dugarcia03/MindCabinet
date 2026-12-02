@@ -42,15 +42,35 @@ final countByTypeProvider = Provider<Map<String, int>>((ref) {
 });
 
 // ---- Filter / search / sort state ----
+//
+// Riverpod 3 removed StateProvider, so we use small Notifiers that expose a
+// public `state` setter. Consumers keep using `ref.read(x.notifier).state = v`.
+
+/// A minimal mutable-state notifier with an initial value.
+class _ValueNotifier<T> extends Notifier<T> {
+  _ValueNotifier(this._initial);
+  final T _initial;
+
+  @override
+  T build() => _initial;
+
+  void set(T value) => state = value;
+}
 
 /// Currently selected type in the sidebar. null = "Resumen" (summary view).
-final selectedTypeProvider = StateProvider<String?>((ref) => null);
+final selectedTypeProvider =
+    NotifierProvider<_ValueNotifier<String?>, String?>(
+        () => _ValueNotifier<String?>(null));
 
 /// Free-text query (matches title + description).
-final searchQueryProvider = StateProvider<String>((ref) => '');
+final searchQueryProvider =
+    NotifierProvider<_ValueNotifier<String>, String>(
+        () => _ValueNotifier<String>(''));
 
 /// Current sort mode.
-final sortModeProvider = StateProvider<SortMode>((ref) => SortMode.nameAsc);
+final sortModeProvider =
+    NotifierProvider<_ValueNotifier<SortMode>, SortMode>(
+        () => _ValueNotifier<SortMode>(SortMode.nameAsc));
 
 /// The content shown in the right pane: all items passed through
 /// search -> type filter -> sort, combined.
@@ -76,16 +96,14 @@ final visibleContentProvider = Provider<List<ContentItem>>((ref) {
 
   final list = result.toList();
   list.sort((a, b) {
-    switch (sort) {
-      case SortMode.nameAsc:
-        return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-      case SortMode.nameDesc:
-        return b.title.toLowerCase().compareTo(a.title.toLowerCase());
-      case SortMode.createdNewest:
-        return b.createdAt.compareTo(a.createdAt);
-      case SortMode.createdOldest:
-        return a.createdAt.compareTo(b.createdAt);
-    }
+    return switch (sort) {
+      SortMode.nameAsc =>
+        a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+      SortMode.nameDesc =>
+        b.title.toLowerCase().compareTo(a.title.toLowerCase()),
+      SortMode.createdNewest => b.createdAt.compareTo(a.createdAt),
+      SortMode.createdOldest => a.createdAt.compareTo(b.createdAt),
+    };
   });
   return list;
 });
