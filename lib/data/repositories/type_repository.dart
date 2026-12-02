@@ -27,4 +27,8 @@ class TypeRepository {
       (t) => t.id != exceptId && t.name.toLowerCase() == lower,
     );
   }
+
+  Future<void> clearAll() async {
+    await _box.clear();
+  }
 }

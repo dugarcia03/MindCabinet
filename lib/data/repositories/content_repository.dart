@@ -23,4 +23,8 @@ class ContentRepository {
   /// How many items reference a given type.
   int countByType(String typeId) =>
       _box.values.where((i) => i.typeId == typeId).length;
+
+  Future<void> clearAll() async {
+    await _box.clear();
+  }
 }

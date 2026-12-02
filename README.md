@@ -22,6 +22,10 @@ persistencia local con **Hive** (sin servidores ni servicios externos).
   contenido) + tipos + ajustes.
 - Búsqueda compartida: se escribe en cualquier sección y, al pulsar Enter, se
   aplica y se comparte entre todas; borrar el campo limpia la búsqueda en todas.
+- Ajustes en pantalla completa (Apariencia, Almacenamiento y datos, Enlaces,
+  Comportamiento de escritorio, Acerca de).
+- Exportar/importar la biblioteca en JSON y copias de seguridad (restaurar
+  reemplaza todo el contenido). Las imágenes viajan por URL y se re-descargan.
 - Datos guardados localmente; persisten al cerrar y reabrir la app.
 
 ## Estructura
